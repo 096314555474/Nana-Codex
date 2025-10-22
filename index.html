@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nana | CODEX Mascot</title>
+  <style>
+    body {
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: linear-gradient(150deg, #eaffea, #fff4e6);
+      font-family: "Poppins", Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    .container {
+      display: flex;
+      align-items: center;
+      gap: 25px;
+      position: relative;
+      animation: fadeIn 1s ease forwards;
+    }
+
+    .image-box {
+      width: 150px;
+      height: 300px;
+      background-image: url("pixil-frame-0.png");
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      cursor: grab;
+      transition: background-image 0.1s ease, transform 0.2s ease;
+      user-select: none;
+      image-rendering: pixelated;
+    }
+
+    .image-box:active {
+      cursor: grabbing;
+      transform: scale(1.05);
+    }
+
+    .speech {
+      background: white;
+      border-radius: 15px;
+      padding: 15px 20px;
+      max-width: 250px;
+      font-size: 0.95rem;
+      color: #333;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      position: relative;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: bubbleFadeIn 2s ease forwards 0.5s;
+    }
+
+    .speech::after {
+      content: "";
+      position: absolute;
+      left: -10px;
+      bottom: 20px;
+      border-width: 10px;
+      border-style: solid;
+      border-color: transparent white transparent transparent;
+    }
+
+    @keyframes bubbleFadeIn {
+      0% { opacity: 0; transform: translateY(20px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="image-box" id="imgBox"></div>
+    <div class="speech">
+      <strong>Hi! I'm Nana 👋</strong><br>
+      Your friendly <b>CODEX</b> mascot, here to help guide you through your learning journey!
+    </div>
+  </div>
+
+  <!-- 🎵 Add both sound files -->
+  <audio id="clickSound" src="splat2ogg-14668.mp3" preload="auto"></audio>
+  <audio id="dragSound" src="anime-cat-drag.mp3" preload="auto"></audio>
+
+  <script>
+    const imgBox = document.getElementById("imgBox");
+    const clickSound = document.getElementById("clickSound");
+    const dragSound = document.getElementById("dragSound");
+
+    const rightFrames = [
+      "pixil-frame-10.png",
+      "pixil-frame-11.png",
+      "pixil-frame-12.png",
+      "pixil-frame-13.png"
+    ];
+    const leftFrames = [
+      "pixil-frame-14.png",
+      "pixil-frame-15.png",
+      "pixil-frame-16.png"
+    ];
+
+    let currentRightFrame = 0;
+    let currentLeftFrame = 0;
+    let isDragging = false;
+    let startX = 0;
+    let direction = "";
+
+    function changeFrame(frameArray, currentFrame) {
+      currentFrame = (currentFrame + 1) % frameArray.length;
+      imgBox.style.backgroundImage = `url(${frameArray[currentFrame]})`;
+      return currentFrame;
+    }
+
+    // 🎵 Play sound when clicked
+    imgBox.addEventListener("click", () => {
+      clickSound.currentTime = 0;
+      clickSound.play();
+    });
+
+    // 🎵 Mouse events (drag sound plays on movement)
+    imgBox.addEventListener("mousedown", (e) => {
+      isDragging = true;
+      startX = e.clientX;
+      imgBox.style.backgroundImage = `url(${rightFrames[0]})`;
+      dragSound.currentTime = 0;
+      dragSound.play();
+    });
+
+    document.addEventListener("mousemove", (e) => {
+      if (!isDragging) return;
+      const diff = e.clientX - startX;
+
+      if (diff > 50 && direction !== "right") {
+        direction = "right";
+        currentRightFrame = changeFrame(rightFrames, currentRightFrame);
+        startX = e.clientX;
+      } else if (diff < -50 && direction !== "left") {
+        direction = "left";
+        currentLeftFrame = changeFrame(leftFrames, currentLeftFrame);
+        startX = e.clientX;
+      }
+    });
+
+    document.addEventListener("mouseup", () => {
+      isDragging = false;
+      direction = "";
+      imgBox.style.backgroundImage = `url("pixil-frame-0.png")`;
+    });
+
+    // 🎵 Touch events for mobile
+    imgBox.addEventListener("touchstart", (e) => {
+      isDragging = true;
+      startX = e.touches[0].clientX;
+      imgBox.style.backgroundImage = `url(${rightFrames[0]})`;
+      dragSound.currentTime = 0;
+      dragSound.play();
+    });
+
+    imgBox.addEventListener("touchmove", (e) => {
+      if (!isDragging) return;
+      const diff = e.touches[0].clientX - startX;
+
+      if (diff > 50 && direction !== "right") {
+        direction = "right";
+        currentRightFrame = changeFrame(rightFrames, currentRightFrame);
+        startX = e.touches[0].clientX;
+      } else if (diff < -50 && direction !== "left") {
+        direction = "left";
+        currentLeftFrame = changeFrame(leftFrames, currentLeftFrame);
+        startX = e.touches[0].clientX;
+      }
+    });
+
+    imgBox.addEventListener("touchend", () => {
+      isDragging = false;
+      direction = "";
+      imgBox.style.backgroundImage = `url("pixil-frame-0.png")`;
+    });
+  </script>
+</body>
+</html>
